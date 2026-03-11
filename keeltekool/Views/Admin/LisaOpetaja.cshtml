@@ -1,0 +1,54 @@
+@model keeltekool.Models.ViewModels.LisaOpetajaViewModel
+@{
+    ViewData["Title"] = "Lisa õpetaja";
+}
+
+<h1 class="mb-4">Lisa uus õpetaja</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="LisaOpetaja" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Nimi" class="form-label fw-semibold"></label>
+                    <input asp-for="Nimi" class="form-control" placeholder="Ees- ja perekonnanimi" />
+                    <span asp-validation-for="Nimi" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold"></label>
+                    <input asp-for="Email" class="form-control" placeholder="opetaja@keeltekool.ee" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label fw-semibold"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+                <div class="form-text">Vähemalt 6 tähemärki, sisaldab suuri ja väikesi tähti ning numbreid.</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Kvalifikatsioon" class="form-label fw-semibold"></label>
+                <input asp-for="Kvalifikatsioon" class="form-control" placeholder="nt. Inglise filoloogia magistrikraad" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Foto" class="form-label fw-semibold">Profiilipilt (valikuline)</label>
+                <input asp-for="Foto" type="file" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">Lisa õpetaja</button>
+                <a asp-action="Opetajad" class="btn btn-secondary">Tühista</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

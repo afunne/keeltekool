@@ -1,0 +1,112 @@
+@using keeltekool.Models
+@model IEnumerable<keeltekool.Models.ViewModels.KoolitusViewModel>
+@{
+    ViewData["Title"] = "Koolitused";
+}
+
+<h1 class="mb-4">Koolituste nimekiri</h1>
+
+@if (TempData["Teade"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Teade"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Viga"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Viga"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Hetkel aktiivseid koolitusi pole.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var vm in Model)
+        {
+            var k = vm.Koolitus;
+            <div class="col">
+                <div class="card h-100 shadow-sm @(vm.GruppTais ? "border-danger" : "")">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>@GetLanguageFlag(k.Keelekursus.Keel) <strong>@k.Keelekursus.Keel</strong></span>
+                        <span class="badge @GetTaseBadgeClass(k.Keelekursus.Tase)">@k.Keelekursus.Tase</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">@k.Keelekursus.Nimetus</h5>
+                        <p class="card-text text-muted small">@k.Keelekursus.Kirjeldus</p>
+                        <ul class="list-unstyled small mt-3">
+                            <li><i class="bi bi-person-fill me-2 text-primary"></i>@k.Opetaja.Nimi</li>
+                            <li><i class="bi bi-calendar-range me-2 text-primary"></i>@k.AlgusKuupaev.ToString("dd.MM.yyyy") – @k.LoppKuupaev.ToString("dd.MM.yyyy")</li>
+                            <li><i class="bi bi-currency-euro me-2 text-primary"></i>@k.Hind €</li>
+                            <li>
+                                <i class="bi bi-people-fill me-2 text-primary"></i>
+                                <span class="@(vm.GruppTais ? "text-danger fw-bold" : "")">
+                                    @vm.OsalejaidArv / @k.MaxOsalejaid
+                                </span>
+                                kohta täidetud
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-footer d-flex gap-2">
+                        <a asp-action="Details" asp-route-id="@k.Id" class="btn btn-outline-secondary btn-sm flex-grow-1">
+                            Lähemalt
+                        </a>
+                        @if (vm.GruppTais)
+                        {
+                            <span class="btn btn-danger btn-sm flex-grow-1 disabled">GRUPP TÄIS</span>
+                        }
+                        else if (vm.OnRegistreeritud)
+                        {
+                            <span class="btn btn-success btn-sm flex-grow-1 disabled">✓ Registreeritud</span>
+                        }
+                        else
+                        {
+                            @if (User.IsInRole("Opilane"))
+                            {
+                                <form asp-action="Registreeru" method="post" class="flex-grow-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="koolitusId" value="@k.Id" />
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">Registreeru</button>
+                                </form>
+                            }
+                            else if (!User.Identity!.IsAuthenticated)
+                            {
+                                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Index","Koolitused")" class="btn btn-primary btn-sm flex-grow-1">
+                                    Logi sisse
+                                </a>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@functions {
+    string GetTaseBadgeClass(string tase) => tase switch
+    {
+        "A1" or "A2" => "bg-success",
+        "B1" or "B2" => "bg-warning text-dark",
+        "C1" or "C2" => "bg-danger",
+        _ => "bg-secondary"
+    };
+    string GetLanguageFlag(string keel) => keel switch
+    {
+        "Inglise" => "🇬🇧",
+        "Saksa" => "🇩🇪",
+        "Prantsuse" => "🇫🇷",
+        "Hispaania" => "🇪🇸",
+        "Vene" => "🇷🇺",
+        "Itaalia" => "🇮🇹",
+        "Soome" => "🇫🇮",
+        "Rootsi" => "🇸🇪",
+        _ => "🌐"
+    };
+}

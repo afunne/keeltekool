@@ -1,0 +1,58 @@
+@model IEnumerable<keeltekool.Models.Opetaja>
+@{
+    ViewData["Title"] = "Õpetajad";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Õpetajad</h1>
+    <a asp-action="LisaOpetaja" class="btn btn-success">+ Lisa uus õpetaja</a>
+</div>
+
+@if (TempData["Teade"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Teade"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var o in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center pt-3">
+                    @if (o.FotoPath != null)
+                    {
+                        <img src="@o.FotoPath" alt="@o.Nimi"
+                             class="rounded-circle mb-2"
+                             style="width:80px;height:80px;object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="rounded-circle bg-success d-inline-flex align-items-center justify-content-center mb-2 text-white"
+                             style="width:80px;height:80px;font-size:2rem;">
+                            @o.Nimi[0]
+                        </div>
+                    }
+                    <h5 class="card-title mb-0">@o.Nimi</h5>
+                    <small class="text-muted">@(o.User?.Email ?? "Pole kontot")</small>
+                    <p class="card-text text-muted small mt-2">@o.Kvalifikatsioon</p>
+                </div>
+                <div class="card-footer d-flex gap-2">
+                    <a asp-action="MuutaOpetaja" asp-route-id="@o.Id" class="btn btn-sm btn-outline-secondary flex-grow-1">
+                        <i class="bi bi-pencil me-1"></i>Muuda
+                    </a>
+                    <form asp-action="KustutaOpetaja" method="post" class="flex-grow-1"
+                          onsubmit="return confirm('Kustuta õpetaja @o.Nimi? See kustutab ka tema kasutajakonto!');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@o.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                            <i class="bi bi-trash me-1"></i>Kustuta
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

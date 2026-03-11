@@ -1,0 +1,54 @@
+@model IEnumerable<keeltekool.Models.Opetaja>
+@{
+    ViewData["Title"] = "Meie õpetajad";
+}
+
+<h1 class="mb-4">Meie õpetajad</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Õpetajate nimekiri on tühi.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var o in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm text-center">
+                    <div class="card-body pt-4">
+                        @if (o.FotoPath != null)
+                        {
+                            <img src="@o.FotoPath" alt="@o.Nimi"
+                                 class="rounded-circle mb-3"
+                                 style="width:120px;height:120px;object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3 text-white"
+                                 style="width:120px;height:120px;font-size:2.5rem;">
+                                @o.Nimi[0]
+                            </div>
+                        }
+                        <h5 class="card-title">@o.Nimi</h5>
+                        @if (!string.IsNullOrEmpty(o.Kvalifikatsioon))
+                        {
+                            <p class="card-text text-muted small">@o.Kvalifikatsioon</p>
+                        }
+                        
+                        @if (o.Koolitused.Any())
+                        {
+                            <div class="mt-2">
+                                <small class="text-muted">Õpetab:</small><br />
+                                @foreach (var k in o.Koolitused.DistinctBy(k => k.Keelekursus.Keel))
+                                {
+                                    <span class="badge bg-secondary me-1">@k.Keelekursus.Keel</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,59 @@
+@model keeltekool.Models.Keelekursus
+@{
+    ViewData["Title"] = "Muuda keelekursust";
+}
+
+<h1 class="mb-4">Muuda keelekursust</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="MuutaKursus" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Nimetus" class="form-label fw-semibold"></label>
+                <input asp-for="Nimetus" class="form-control" />
+                <span asp-validation-for="Nimetus" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Keel" class="form-label fw-semibold"></label>
+                    <select asp-for="Keel" class="form-select">
+                        @foreach (var keel in new[] { "Inglise", "Saksa", "Prantsuse", "Hispaania", "Vene", "Itaalia", "Soome", "Rootsi", "Hiina", "Jaapani" })
+                        {
+                            <option value="@keel">@keel</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Keel" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Tase" class="form-label fw-semibold"></label>
+                    <select asp-for="Tase" class="form-select">
+                        @foreach (var tase in new[] { "A1", "A2", "B1", "B2", "C1", "C2" })
+                        {
+                            <option value="@tase">@tase</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Tase" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Kirjeldus" class="form-label fw-semibold"></label>
+                <textarea asp-for="Kirjeldus" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Salvesta muudatused</button>
+                <a asp-action="Keelekursused" class="btn btn-secondary">Tühista</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

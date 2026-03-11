@@ -1,0 +1,60 @@
+@model keeltekool.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Logi sisse";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h4 class="mb-0"><i class="bi bi-box-arrow-in-right me-2"></i>Logi sisse</h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Login" method="post">
+                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" placeholder="näiteks: jaan@näide.ee" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" class="form-control" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label">Jäta mind meelde</label>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Logi sisse</button>
+                    </div>
+                </form>
+                <hr />
+                <p class="text-center text-muted mb-0">
+                    Pole kontot? <a asp-action="Register">Registreeru õpilasena</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="card mt-3 border-info">
+            <div class="card-body py-2">
+                <small class="text-muted">
+                    <strong>Testkontod:</strong><br />
+                    Admin: admin@keeltekool.ee / Admin123!<br />
+                    Õpetaja: mari@keeltekool.ee / Opetaja123!<br />
+                    Õpilane: jaan@keeltekool.ee / Opilane123!
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

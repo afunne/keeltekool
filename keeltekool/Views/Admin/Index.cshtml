@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Administraatori töölaud";
+}
+
+<h1 class="mb-4">⚙️ Administraatori töölaud</h1>
+
+@if (TempData["Teade"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Teade"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row row-cols-1 row-cols-md-4 g-4 mb-5">
+    <div class="col">
+        <div class="card text-white bg-primary shadow">
+            <div class="card-body text-center">
+                <div class="display-4 fw-bold">@ViewBag.KeelekursusedArv</div>
+                <div>Keelekursust</div>
+            </div>
+            <div class="card-footer text-center">
+                <a asp-action="Keelekursused" class="text-white text-decoration-none small">Halda →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-white bg-success shadow">
+            <div class="card-body text-center">
+                <div class="display-4 fw-bold">@ViewBag.OpetajaidArv</div>
+                <div>Õpetajat</div>
+            </div>
+            <div class="card-footer text-center">
+                <a asp-action="Opetajad" class="text-white text-decoration-none small">Halda →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-white bg-info shadow">
+            <div class="card-body text-center">
+                <div class="display-4 fw-bold">@ViewBag.KoolitusedArv</div>
+                <div>Koolitust</div>
+            </div>
+            <div class="card-footer text-center">
+                <a asp-action="Koolitused" class="text-white text-decoration-none small">Halda →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-white bg-warning shadow">
+            <div class="card-body text-center">
+                <div class="display-4 fw-bold">@ViewBag.RegistreerimisedArv</div>
+                <div>Ootel registreerimist</div>
+            </div>
+            <div class="card-footer text-center">
+                <a asp-action="Registreerimised" class="text-white text-decoration-none small">Kinnita →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Kiirtegevused</h4>
+<div class="d-flex flex-wrap gap-3">
+    <a asp-action="LisaKursus" class="btn btn-outline-primary">+ Lisa keelekursus</a>
+    <a asp-action="LisaOpetaja" class="btn btn-outline-success">+ Lisa õpetaja</a>
+    <a asp-action="LisaKoolitus" class="btn btn-outline-info">+ Lisa koolitus</a>
+    <a asp-action="Registreerimised" class="btn btn-outline-warning">Registreerimised</a>
+</div>

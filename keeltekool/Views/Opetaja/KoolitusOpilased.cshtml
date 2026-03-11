@@ -1,0 +1,68 @@
+@using keeltekool.Models
+@model keeltekool.Models.Koolitus
+@{
+    ViewData["Title"] = "Õpilaste nimekiri";
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Toolaud">Minu töölaud</a></li>
+        <li class="breadcrumb-item active">Õpilased</li>
+    </ol>
+</nav>
+
+<h1 class="mb-1">@Model.Keelekursus.Nimetus</h1>
+<p class="text-muted">@Model.AlgusKuupaev.ToString("dd.MM.yyyy") – @Model.LoppKuupaev.ToString("dd.MM.yyyy")</p>
+
+<div class="card shadow-sm mt-3">
+    <div class="card-header d-flex justify-content-between">
+        <strong>Registreerunud õpilased</strong>
+        <span class="badge bg-primary">@Model.Registreerimised.Count(r => r.Staatus == RegistreerimiseStaatus.Kinnitatud) kinnitatud</span>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Registreerimised.Any())
+        {
+            <p class="p-3 text-muted">Ühtegi registreerimist pole.</p>
+        }
+        else
+        {
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Nimi</th>
+                        <th>E-post</th>
+                        <th>Registreerimise kuupäev</th>
+                        <th>Staatus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int nr = 1; }
+                    @foreach (var r in Model.Registreerimised.OrderBy(r => r.RegistreerimiseKuupaev))
+                    {
+                        <tr>
+                            <td>@(nr++)</td>
+                            <td>@(r.User?.Nimi ?? "–")</td>
+                            <td>@(r.User?.Email ?? "–")</td>
+                            <td>@r.RegistreerimiseKuupaev.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (r.Staatus == RegistreerimiseStaatus.Kinnitatud)
+                                {
+                                    <span class="badge bg-success">Kinnitatud</span>
+                                }
+                                else if (r.Staatus == RegistreerimiseStaatus.Ootel)
+                                {
+                                    <span class="badge bg-warning text-dark">Ootel</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Tühistatud</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

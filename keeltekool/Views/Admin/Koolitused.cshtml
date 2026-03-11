@@ -1,0 +1,72 @@
+@model IEnumerable<keeltekool.Models.Koolitus>
+@{
+    ViewData["Title"] = "Koolitused (Admin)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Koolitused</h1>
+    <a asp-action="LisaKoolitus" class="btn btn-info text-white">+ Lisa uus koolitus</a>
+</div>
+
+@if (TempData["Teade"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Teade"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Kursus</th>
+                <th>Õpetaja</th>
+                <th>Periood</th>
+                <th>Hind</th>
+                <th>Osalejaid</th>
+                <th>Tegevused</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var k in Model)
+            {
+                var osalejaid = k.Registreerimised.Count(r => r.Staatus != keeltekool.Models.RegistreerimiseStaatus.Tyhistatud);
+                <tr>
+                    <td>
+                        @k.Keelekursus.Nimetus
+                        <span class="badge @GetTaseBadge(k.Keelekursus.Tase) ms-1">@k.Keelekursus.Tase</span>
+                    </td>
+                    <td>@k.Opetaja.Nimi</td>
+                    <td class="small">@k.AlgusKuupaev.ToString("dd.MM.yy") – @k.LoppKuupaev.ToString("dd.MM.yy")</td>
+                    <td>@k.Hind €</td>
+                    <td>
+                        <span class="@(osalejaid >= k.MaxOsalejaid ? "text-danger fw-bold" : "")">
+                            @osalejaid / @k.MaxOsalejaid
+                        </span>
+                    </td>
+                    <td>
+                        <a asp-action="MuutaKoolitus" asp-route-id="@k.Id" class="btn btn-sm btn-outline-secondary">Muuda</a>
+                        <a asp-action="SaadaEmail" asp-route-koolitusId="@k.Id" class="btn btn-sm btn-outline-primary">E-kiri</a>
+                        <form asp-action="KustutaKoolitus" method="post" class="d-inline"
+                              onsubmit="return confirm('Kustuta see koolitus?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@k.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Kustuta</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@functions {
+    string GetTaseBadge(string tase) => tase switch
+    {
+        "A1" or "A2" => "bg-success",
+        "B1" or "B2" => "bg-warning text-dark",
+        "C1" or "C2" => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

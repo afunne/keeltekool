@@ -1,0 +1,81 @@
+@using keeltekool.Models
+@model IEnumerable<keeltekool.Models.Registreerimine>
+@{
+    ViewData["Title"] = "Registreerimised";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Registreerimised</h1>
+    <span class="badge bg-warning text-dark fs-6">
+        @Model.Count(r => r.Staatus == RegistreerimiseStaatus.Ootel) ootel kinnitust
+    </span>
+</div>
+
+@if (TempData["Teade"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Teade"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Õpilane</th>
+                <th>E-post</th>
+                <th>Koolitus</th>
+                <th>Õpetaja</th>
+                <th>Kuupäev</th>
+                <th>Staatus</th>
+                <th>Tegevused</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr class="@(r.Staatus == RegistreerimiseStaatus.Ootel ? "table-warning" : "")">
+                    <td>@(r.User?.Nimi ?? "–")</td>
+                    <td class="small">@(r.User?.Email ?? "–")</td>
+                    <td>@r.Koolitus.Keelekursus.Nimetus</td>
+                    <td>@r.Koolitus.Opetaja.Nimi</td>
+                    <td class="small">@r.RegistreerimiseKuupaev.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        @if (r.Staatus == RegistreerimiseStaatus.Kinnitatud)
+                        {
+                            <span class="badge bg-success">✓ Kinnitatud</span>
+                        }
+                        else if (r.Staatus == RegistreerimiseStaatus.Ootel)
+                        {
+                            <span class="badge bg-warning text-dark">⏳ Ootel</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">✗ Tühistatud</span>
+                        }
+                    </td>
+                    <td>
+                        @if (r.Staatus == RegistreerimiseStaatus.Ootel)
+                        {
+                            <form asp-action="KinnitaRegistreerimine" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <button type="submit" class="btn btn-sm btn-success">Kinnita</button>
+                            </form>
+                        }
+                        @if (r.Staatus != RegistreerimiseStaatus.Tyhistatud)
+                        {
+                            <form asp-action="TyhistaRegistreerimine" method="post" class="d-inline"
+                                  onsubmit="return confirm('Tühista registreerimine?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Tühista</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

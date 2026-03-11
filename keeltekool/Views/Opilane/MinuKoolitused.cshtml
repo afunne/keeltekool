@@ -1,0 +1,100 @@
+@using keeltekool.Models
+@model IEnumerable<keeltekool.Models.Registreerimine>
+@{
+    ViewData["Title"] = "Minu koolitused";
+}
+
+<h1 class="mb-4">📚 Minu koolitused</h1>
+
+@if (TempData["Teade"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Teade"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <h4 class="text-muted">Sa pole veel ühelegi koolitusele registreeritud.</h4>
+            <a asp-controller="Koolitused" asp-action="Index" class="btn btn-primary mt-3">
+                Vaata koolitusi
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover shadow-sm">
+            <thead class="table-primary">
+                <tr>
+                    <th>Koolitus</th>
+                    <th>Keel / Tase</th>
+                    <th>Õpetaja</th>
+                    <th>Periood</th>
+                    <th>Hind</th>
+                    <th>Staatus</th>
+                    <th>Tegevused</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Koolitus.Keelekursus.Nimetus</td>
+                        <td>
+                            @r.Koolitus.Keelekursus.Keel
+                            <span class="badge @GetTaseBadgeClass(r.Koolitus.Keelekursus.Tase)">
+                                @r.Koolitus.Keelekursus.Tase
+                            </span>
+                        </td>
+                        <td>@r.Koolitus.Opetaja.Nimi</td>
+                        <td class="small">
+                            @r.Koolitus.AlgusKuupaev.ToString("dd.MM.yy") –
+                            @r.Koolitus.LoppKuupaev.ToString("dd.MM.yy")
+                        </td>
+                        <td>@r.Koolitus.Hind €</td>
+                        <td>
+                            @if (r.Staatus == RegistreerimiseStaatus.Kinnitatud)
+                            {
+                                <span class="badge bg-success">✓ Kinnitatud</span>
+                            }
+                            else if (r.Staatus == RegistreerimiseStaatus.Ootel)
+                            {
+                                <span class="badge bg-warning text-dark">⏳ Ootel</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">✗ Tühistatud</span>
+                            }
+                        </td>
+                        <td>
+                            @if (r.Staatus != RegistreerimiseStaatus.Tyhistatud)
+                            {
+                                <form asp-controller="Koolitused" asp-action="Tyhistа" method="post"
+                                      onsubmit="return confirm('Oled kindel, et soovid registreerimise tühistada?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="registreerimineId" value="@r.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Tühista</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@functions {
+    string GetTaseBadgeClass(string tase) => tase switch
+    {
+        "A1" or "A2" => "bg-success",
+        "B1" or "B2" => "bg-warning text-dark",
+        "C1" or "C2" => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

@@ -1,0 +1,119 @@
+@using keeltekool.Models
+@model keeltekool.Models.ViewModels.KoolitusViewModel
+@{
+    var k = Model.Koolitus;
+    ViewData["Title"] = k.Keelekursus.Nimetus;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Koolitused" asp-action="Index">Koolitused</a></li>
+        <li class="breadcrumb-item active">@k.Keelekursus.Nimetus</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">@GetLanguageFlag(k.Keelekursus.Keel) @k.Keelekursus.Nimetus</h4>
+                <span class="badge @GetTaseBadgeClass(k.Keelekursus.Tase) fs-6">@k.Keelekursus.Tase</span>
+            </div>
+            <div class="card-body">
+                <p class="lead">@k.Keelekursus.Kirjeldus</p>
+                <hr />
+                <div class="row">
+                    <div class="col-sm-6">
+                        <p><strong>Õpetaja:</strong> @k.Opetaja.Nimi</p>
+                        <p><strong>Kvalifikatsioon:</strong> @(k.Opetaja.Kvalifikatsioon ?? "–")</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <p><strong>Algab:</strong> @k.AlgusKuupaev.ToString("dd. MMMM yyyy")</p>
+                        <p><strong>Lõpeb:</strong> @k.LoppKuupaev.ToString("dd. MMMM yyyy")</p>
+                        <p><strong>Hind:</strong> <span class="text-primary fw-bold">@k.Hind €</span></p>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <label class="form-label fw-semibold">Kohtade täitumus:</label>
+                    <div class="progress" style="height: 22px;">
+                        @{
+                            int protsent = k.MaxOsalejaid > 0 ? (int)((double)Model.OsalejaidArv / k.MaxOsalejaid * 100) : 0;
+                            string progressClass = protsent >= 100 ? "bg-danger" : protsent >= 70 ? "bg-warning" : "bg-success";
+                        }
+                        <div class="progress-bar @progressClass" role="progressbar"
+                             style="width: @protsent%" aria-valuenow="@Model.OsalejaidArv"
+                             aria-valuemin="0" aria-valuemax="@k.MaxOsalejaid">
+                            @Model.OsalejaidArv / @k.MaxOsalejaid
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                @if (Model.GruppTais)
+                {
+                    <div class="alert alert-danger mb-0">
+                        <strong>Grupp on täis!</strong> Registreerimine pole võimalik.
+                    </div>
+                }
+                else if (Model.OnRegistreeritud)
+                {
+                    <div class="alert alert-success mb-0">
+                        ✓ <strong>Oled juba registreeritud.</strong> Ootad direktori kinnitust.
+                    </div>
+                }
+                else if (User.IsInRole("Opilane"))
+                {
+                    <form asp-controller="Koolitused" asp-action="Registreeru" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="koolitusId" value="@k.Id" />
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            Registreeru sellele koolitusele
+                        </button>
+                    </form>
+                }
+                else if (!User.Identity!.IsAuthenticated)
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg w-100">
+                        Logi sisse, et registreeruda
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header"><strong>Õpetaja</strong></div>
+            <div class="card-body text-center">
+                @if (k.Opetaja.FotoPath != null)
+                {
+                    <img src="@k.Opetaja.FotoPath" alt="@k.Opetaja.Nimi" class="rounded-circle mb-3" style="width:120px;height:120px;object-fit:cover;" />
+                }
+                else
+                {
+                    <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center mb-3 text-white"
+                         style="width:120px;height:120px;font-size:2.5rem;">
+                        @k.Opetaja.Nimi[0]
+                    </div>
+                }
+                <h5>@k.Opetaja.Nimi</h5>
+                <p class="text-muted small">@k.Opetaja.Kvalifikatsioon</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetTaseBadgeClass(string tase) => tase switch
+    {
+        "A1" or "A2" => "bg-success",
+        "B1" or "B2" => "bg-warning text-dark",
+        "C1" or "C2" => "bg-danger",
+        _ => "bg-secondary"
+    };
+    string GetLanguageFlag(string keel) => keel switch
+    {
+        "Inglise" => "🇬🇧", "Saksa" => "🇩🇪", "Prantsuse" => "🇫🇷",
+        "Hispaania" => "🇪🇸", "Vene" => "🇷🇺", "Itaalia" => "🇮🇹",
+        "Soome" => "🇫🇮", "Rootsi" => "🇸🇪", _ => "🌐"
+    };
+}

@@ -1,0 +1,63 @@
+@model IEnumerable<keeltekool.Models.Keelekursus>
+@{
+    ViewData["Title"] = "Keelekursused";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Keelekursused</h1>
+    <a asp-action="LisaKursus" class="btn btn-primary">+ Lisa uus kursus</a>
+</div>
+
+@if (TempData["Teade"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Teade"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Nimetus</th>
+                <th>Keel</th>
+                <th>Tase</th>
+                <th>Kirjeldus</th>
+                <th>Koolitusi</th>
+                <th>Tegevused</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var k in Model)
+            {
+                <tr>
+                    <td>@k.Nimetus</td>
+                    <td>@k.Keel</td>
+                    <td><span class="badge @GetTaseBadge(k.Tase)">@k.Tase</span></td>
+                    <td class="small text-muted">@(k.Kirjeldus?.Length > 60 ? k.Kirjeldus[..60] + "…" : k.Kirjeldus)</td>
+                    <td>@k.Koolitused.Count</td>
+                    <td>
+                        <a asp-action="MuutaKursus" asp-route-id="@k.Id" class="btn btn-sm btn-outline-secondary">Muuda</a>
+                        <form asp-action="KustutaKursus" method="post" class="d-inline"
+                              onsubmit="return confirm('Kustuta kursus „@k.Nimetus"?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@k.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Kustuta</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@functions {
+    string GetTaseBadge(string tase) => tase switch
+    {
+        "A1" or "A2" => "bg-success",
+        "B1" or "B2" => "bg-warning text-dark",
+        "C1" or "C2" => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

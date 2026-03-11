@@ -1,0 +1,42 @@
+@model keeltekool.Models.ViewModels.SendEmailViewModel
+@{
+    ViewData["Title"] = "Saada e-kiri kõigile õpilastele";
+}
+
+<h1 class="mb-4">📧 Saada e-kiri kõigile õpilastele</h1>
+<p class="text-muted">Koolitus: <strong>@ViewBag.KoolitusNimi</strong></p>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="SaadaEmail" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="KoolitusId" />
+
+            <div class="mb-3">
+                <label asp-for="Teema" class="form-label fw-semibold"></label>
+                <input asp-for="Teema" class="form-control" placeholder="nt. Täna tunni ärajäämine" />
+                <span asp-validation-for="Teema" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Sonnum" class="form-label fw-semibold"></label>
+                <textarea asp-for="Sonnum" class="form-control" rows="6" placeholder="Kirjuta siia sõnum kõigile kinnitatud õpilastele..."></textarea>
+                <span asp-validation-for="Sonnum" class="text-danger small"></span>
+            </div>
+
+            <div class="alert alert-info small">
+                <strong>Info:</strong> E-kiri saadetakse kõigile <strong>kinnitatud</strong> registreeringutega õpilastele.
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Saada e-kiri</button>
+                <a asp-action="Koolitused" class="btn btn-secondary">Tühista</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
