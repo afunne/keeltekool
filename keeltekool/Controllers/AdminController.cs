@@ -23,7 +23,7 @@ namespace keeltekool.Controllers
             _env = env;
         }
 
-        // ========== TÖÖLAUD ==========
+        // TÖÖLAUD
         public async Task<IActionResult> Index()
         {
             ViewBag.OpetajaidArv = await _context.Opetajad.CountAsync();
@@ -33,7 +33,7 @@ namespace keeltekool.Controllers
             return View();
         }
 
-        // ========== KEELEKURSUSED ==========
+        // KEELEKURSUSED
         public async Task<IActionResult> Keelekursused()
         {
             var kursused = await _context.Keelekursused.Include(k => k.Koolitused).OrderBy(k => k.Keel).ThenBy(k => k.Tase).ToListAsync();
@@ -90,7 +90,7 @@ namespace keeltekool.Controllers
             return RedirectToAction(nameof(Keelekursused));
         }
 
-        // ========== ÕPETAJAD ==========
+        // ÕPETAJAD
         public async Task<IActionResult> Opetajad()
         {
             var opetajad = await _context.Opetajad.Include(o => o.User).OrderBy(o => o.Nimi).ToListAsync();
@@ -230,7 +230,7 @@ namespace keeltekool.Controllers
             return RedirectToAction(nameof(Opetajad));
         }
 
-        // ========== KOOLITUSED ==========
+        // KOOLITUSED
         public async Task<IActionResult> Koolitused()
         {
             var koolitused = await _context.Koolitused
@@ -302,7 +302,7 @@ namespace keeltekool.Controllers
             return RedirectToAction(nameof(Koolitused));
         }
 
-        // ========== REGISTREERIMISED ==========
+        // REGISTREERIMISED
         public async Task<IActionResult> Registreerimised()
         {
             var registreerimised = await _context.Registreerimised
